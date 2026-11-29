@@ -24,6 +24,9 @@ from elements.missionData.mission_data import MISSION_BOARDS, MISSION_GOAL_ROW
 
 
 class Game:
+    PIECE_CLASS = Piece
+    PIECE_SHAPES = PIECE_SHAPES
+
     def __init__(self, height, width):
         """
         Matches the original's actual startup behavior: the global
@@ -41,10 +44,11 @@ class Game:
         self.mission_board = 0
         self.board = None
         self.current_piece = None
+        self.PIECE_SHAPES = type(self).PIECE_SHAPES
         
         # Start next piece
-        piece_type = random.randint(0, len(PIECE_SHAPES) - 1)
-        self.next_piece = Piece(piece_type, x=3, y=0)
+        piece_type = random.randint(0, len(self.PIECE_SHAPES) - 1)
+        self.next_piece = self.PIECE_CLASS(piece_type, x=3, y=0)
 
     def reset(self, height, width, is_mission=False, mission_board=0):
         """
@@ -72,8 +76,8 @@ class Game:
 
     def spawn_piece(self):
         self.current_piece = self.next_piece
-        piece_type = random.randint(0, len(PIECE_SHAPES) - 1)
-        self.next_piece = Piece(piece_type, x=3, y=0)
+        piece_type = random.randint(0, len(self.PIECE_SHAPES) - 1)
+        self.next_piece = self.PIECE_CLASS(piece_type, x=3, y=0)
 
     def move_left(self):
         self._try_move(-1, 0)
