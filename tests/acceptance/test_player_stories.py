@@ -10,10 +10,10 @@ import pygame
 import pytest
 
 from elements.missionData.mission_data import HARD_MISSION_FIELD, MISSION_FIELD
-from elements.scenes.endlessTestScene import EndlessTestScene
-from elements.scenes.missionTestScene import MissionTestScene
+from elements.scenes.testScenes.endlessTestScene import EndlessTestScene
+from elements.scenes.testScenes.missionTestScene import MissionTestScene
 # aliased so pytest doesn't try to collect it as a test class
-from elements.scenes.testScene import TestScene as GameScene
+from elements.scenes.testScenes.testScene import TestScene as GameScene
 from grid_helpers import grid_values
 
 

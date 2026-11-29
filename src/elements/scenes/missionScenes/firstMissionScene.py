@@ -1,20 +1,22 @@
 import pygame
-from .scene import Scene
-from ..gameLogic.game import Game
-from ..UI.gameUI import GameUI
-from ..config import Config
+from ..scene import Scene
+from ...gameLogic.game import Game
+from ...UI.gameUI import GameUI
+from ...config import Config
 
-
-class TestScene(Scene):
-    def __init__(self, screen: pygame.Surface, name: str = "testScene"):
-        super().__init__(screen, name)
+class FirstMission(Scene):
+    def __init__(self, screen: pygame.Surface, name: str = "default"):
+        self.SCREEN = screen
+        self.NAME = name
+        self.EVENTS : list = []
 
     def enter(self):
-        self.counter : int = 0
-        self.game = Game(20, 10)
-        self.ui = GameUI(self.SCREEN, self.game)
-        self.FPS = Config.FPS
-    
+            self.counter : int = 0
+            self.game = Game(20, 10)
+            self.ui = GameUI(self.SCREEN, self.game)
+            self.FPS = Config.FPS
+            self.game.reset(20, 10, is_mission=True, mission_board=0)
+        
     def update(self):
         self.counter += 1
 

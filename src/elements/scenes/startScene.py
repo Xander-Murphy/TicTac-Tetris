@@ -1,6 +1,7 @@
 import pygame
 from .scene import Scene
 from ..UI.button import ImageButton
+from ..UI.menuElementManager import MenuElementManager
 from ..eventManager import EventManager
 
 def highlight(button: ImageButton):
@@ -16,7 +17,7 @@ ImageElements = {
           "scale" : 8,
           "can click" : True,
           "hovering" : highlight,
-          "clicked" : lambda scene: EventManager.changeScene(scene, "testScene"),
+          "clicked" : lambda scene: EventManager.changeScene(scene, "endlessTestScene"),
      },
      "Challenge Button" : {
           "image" : 'src/assets/ChallengeButtonPlaceholder.png',
@@ -24,7 +25,7 @@ ImageElements = {
           "scale" : 8,
           "can click" : True,
           "hovering" : highlight,
-          "clicked" : lambda scene: EventManager.changeScene(scene, "endlessTestScene"),
+          "clicked" : lambda scene: EventManager.changeScene(scene, "challengeSelection"),
      },
      "Mission Button" : {
           "image" : 'src/assets/MissionButtonPlaceholder.png',
@@ -32,7 +33,7 @@ ImageElements = {
           "scale" : 8,
           "can click" : True,
           "hovering" : highlight,
-          "clicked" : lambda scene: EventManager.changeScene(scene, "missionTestScene"),
+          "clicked" : lambda scene: EventManager.changeScene(scene, "missionSelection"),
      },
      "Quit Button" : {
           "image" : 'src/assets/QuitButtonPlaceholder.png',
@@ -53,46 +54,15 @@ ImageElements = {
 class StartScene(Scene):
     def __init__(self, screen: pygame.Surface, name: str = "startScene"):
           super().__init__(screen, name)
+          self.menu_element_manager = MenuElementManager(self.SCREEN, ImageElements)
     
     def enter(self):
      self.SCREEN.fill("blue")
-
-     self.imageButtons: dict[str, ImageButton] = {}
-     screenWidth, screenHeight = self.SCREEN.get_size()
-
-     for name, element in ImageElements.items():
-          image = pygame.image.load(element["image"]).convert_alpha()
-          position = element["position"]
-          scale = element["scale"]
-          # Position is perenate based and concidered from the center
-          x = int(screenWidth * position[0] / 100 - image.get_width() * scale / 2)
-          y = int(screenHeight * position[1] / 100 - image.get_height() * scale / 2)
-
-          button = ImageButton(x, y, image, self.SCREEN, scale)
-          
-          if element["can click"] and "hovering" in element:
-               hoverCallback = element["hovering"]
-               button.is_hovering_callback = lambda button=button, callback=hoverCallback: callback(button)
-          self.imageButtons[name] = button
-
-        # display all buttons
-     for button in self.imageButtons.values():
-          if len(self.imageButtons) > 0:
-               button : ImageButton
-               button.display()
+     self.menu_element_manager.enter()
 
     def update(self):
-     # Rendering
      self.SCREEN.fill("blue")
-     imageButtons = self.imageButtons
-     for button in imageButtons.values():
-          if len(imageButtons) > 0:
-               button : ImageButton
-               button.display()
-
-     for name, element in ImageElements.items():
-          if element["can click"] and self.imageButtons[name].is_clicked():
-               element["clicked"](self)
+     self.menu_element_manager.update(self)
 
     def exit(self):
         self.SCREEN.fill("white")

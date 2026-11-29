@@ -9,11 +9,11 @@ from types import SimpleNamespace
 import pytest
 
 from elements.missionData.mission_data import MISSION_GOAL_ROW
-from elements.scenes.endlessTestScene import EndlessTestScene
-from elements.scenes.missionTestScene import MissionTestScene
+from elements.scenes.testScenes.endlessTestScene import EndlessTestScene
+from elements.scenes.testScenes.missionTestScene import MissionTestScene
 from elements.scenes.startScene import StartScene
 # aliased so pytest doesn't try to collect it as a test class
-from elements.scenes.testScene import TestScene as GameScene
+from elements.scenes.testScenes.testScene import TestScene as GameScene
 
 GAME_SCENES = [GameScene, MissionTestScene, EndlessTestScene]
 BUTTONS = ("Start Button", "Quit Button", "Mission Button", "Challenge Button")
@@ -29,14 +29,16 @@ def button(clicked):
 
 def start_scene_with(screen, clicked=None):
     scene = StartScene(screen)
-    scene.imageButtons = {name: button(name == clicked) for name in BUTTONS}
+    scene.menu_element_manager.image_buttons = {
+        name: button(name == clicked) for name in BUTTONS
+    }
     return scene
 
 
 @pytest.mark.parametrize("clicked, next_scene", [
-    ("Start Button", "testScene"),
-    ("Mission Button", "missionTestScene"),
-    ("Challenge Button", "endlessTestScene"),
+    ("Start Button", "endlessTestScene"),
+    ("Mission Button", "missionSelection"),
+    ("Challenge Button", "challengeSelection"),
 ])
 def test_start_scene_buttons_change_scene(screen, scene_changes, quit_calls, clicked, next_scene):
     scene = start_scene_with(screen, clicked)
