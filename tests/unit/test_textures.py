@@ -1,29 +1,35 @@
 """Unit tests for UI/textures.py - tile colors and drawing a cell."""
 
 import pygame
-import pytest
 
 from elements.UI.textures import Texture
-from elements.gameLogic.piece import PIECE_COLORS
+from elements.gameLogic.piece import PIECE_SHAPES, Piece
 
 
-def test_empty_tile_is_gray():
-    assert Texture.getTileTexture(0) == (128, 128, 128)
+def test_default_tile_uses_the_palette_default():
+    assert Texture.getTileTexture(0) == (0, 0, 0)
 
 
 def test_every_piece_color_has_a_texture():
-    for color in PIECE_COLORS.values():
+    for piece_type in PIECE_SHAPES:
+        color = Piece(piece_type=piece_type, x=0, y=0).color
         assert len(Texture.getTileTexture(color)) == 3
 
 
 def test_piece_textures_are_all_different():
-    textures = [Texture.getTileTexture(color) for color in PIECE_COLORS.values()]
+    textures = [
+        Texture.getTileTexture(Piece(piece_type=piece_type, x=0, y=0).color)
+        for piece_type in PIECE_SHAPES
+    ]
     assert len(set(textures)) == len(textures)
 
 
-def test_unknown_texture_index_raises():
-    with pytest.raises(IndexError):
-        Texture.getTileTexture(8)
+def test_extended_texture_indices_are_supported():
+    assert Texture.getTileTexture(8) == (255, 105, 180)
+
+
+def test_texture_indices_wrap_at_the_end_of_the_palette():
+    assert Texture.getTileTexture(14) == Texture.getTileTexture(0)
 
 
 def test_set_cell_texture_fills_inside_a_one_pixel_border():

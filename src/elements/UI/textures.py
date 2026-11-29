@@ -17,7 +17,7 @@ class Texture:
             (255, 255, 255), # 10 - White
             (0, 128, 128),   # 11 - Teal
             (128, 128, 128), # 12 - Gray
-            (239, 191, 4), # 13 - Gold
+            (239, 191, 4),   # 13 - Gold
         )
         return Colors[value % len(Colors)]
 

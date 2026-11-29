@@ -61,6 +61,8 @@ def test_invalid_change_scene_raises_and_stays_put(manager, from_scene, to_scene
 def test_every_scene_is_registered_by_name(manager):
     assert set(manager.SCENES) == {
         "testScene", "errorScene", "startScene", "missionTestScene", "endlessTestScene",
+        "challengeSelection", "missionSelection", "firstMission", "hardMission",
+        "newPiecesChallenge",
     }
 
 
