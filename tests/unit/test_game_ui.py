@@ -7,13 +7,13 @@ from elements.UI.gameUI import GameUI, RED
 from elements.UI.textures import Texture
 from elements.gameLogic.board import Board
 from elements.gameLogic.piece import Piece
-from elements.missionData.mission_data import MISSION_BOARDS
 
 
 class RecordingGame:
-    def __init__(self, state, is_mission=False):
+    def __init__(self, state, is_mission=False, mission_board=0):
         self.state = state
         self.is_mission = is_mission
+        self.mission_board = mission_board
         self.calls = []
 
     def __getattr__(self, name):
@@ -104,36 +104,21 @@ def test_q_on_the_game_over_screen_quits(screen, send_keys, quit_calls):
     assert quit_calls == ["quit"]
 
 
-def test_right_and_left_pick_the_mission_board_for_the_next_restart(screen, send_keys):
-    game = RecordingGame("gameover", is_mission=True)
-    ui = make_ui(screen, game)
-    send_keys(pygame.K_RIGHT)
-    ui.handle_input(game)
-    assert ui.mission_selected == 1
-
+@pytest.mark.parametrize("mission_board", [0, 1])
+def test_r_restarts_a_mission_on_the_same_board(screen, send_keys, mission_board):
+    """Regression: Hard Mission used to restart on the Mission 1 board."""
+    game = RecordingGame("gameover", is_mission=True, mission_board=mission_board)
     send_keys(pygame.K_r)
-    ui.handle_input(game)
-    assert game.calls == [("reset", 20, 10, True, 1)]
+    make_ui(screen, game).handle_input(game)
+    assert game.calls == [("reset", 20, 10, True, mission_board)]
 
 
-@pytest.mark.parametrize("key, expected", [
-    (pygame.K_LEFT, len(MISSION_BOARDS) - 1),  # wraps from the first to the last
-    (pygame.K_RIGHT, 1 % len(MISSION_BOARDS)),
-])
-def test_mission_board_choice_wraps_around(screen, send_keys, key, expected):
+@pytest.mark.parametrize("key", [pygame.K_LEFT, pygame.K_RIGHT])
+def test_left_and_right_do_nothing_on_the_game_over_screen(screen, send_keys, key):
     game = RecordingGame("gameover", is_mission=True)
-    ui = make_ui(screen, game)
     send_keys(key)
-    ui.handle_input(game)
-    assert ui.mission_selected == expected
-
-
-def test_mission_board_choice_is_ignored_in_endless_mode(screen, send_keys):
-    game = RecordingGame("gameover", is_mission=False)
-    ui = make_ui(screen, game)
-    send_keys(pygame.K_RIGHT)
-    ui.handle_input(game)
-    assert ui.mission_selected == 0
+    make_ui(screen, game).handle_input(game)
+    assert game.calls == []
 
 
 # ---------------------------------------------------------------------

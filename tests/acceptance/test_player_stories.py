@@ -12,6 +12,7 @@ import pytest
 from elements.missionData.mission_data import HARD_MISSION_FIELD, MISSION_FIELD
 from elements.scenes.testScenes.endlessTestScene import EndlessTestScene
 from elements.scenes.testScenes.missionTestScene import MissionTestScene
+from elements.scenes.missionScenes.hardMissionScene import HardMission
 # aliased so pytest doesn't try to collect it as a test class
 from elements.scenes.testScenes.testScene import TestScene as GameScene
 from grid_helpers import grid_values
@@ -75,12 +76,13 @@ def test_player_loses_then_restarts_keeping_their_high_score(open_scene):
     assert (game.state, game.score, game.high_score) == ("start", 0, 4)
 
 
-def test_player_finishes_a_mission_then_tries_the_hard_board(open_scene):
-    play = open_scene(MissionTestScene)
+def test_player_loses_the_hard_mission_and_retries_it(open_scene):
+    play = open_scene(HardMission)
     game = play()
-    game.state = "gameover"  # skip straight to the end of the mission
+    assert grid_values(game.board) == HARD_MISSION_FIELD
+    game.state = "gameover"  # skip straight to losing
 
-    game = play(pygame.K_RIGHT, pygame.K_r)
+    game = play(pygame.K_r)
     assert game.state == "start"
     assert grid_values(game.board) == HARD_MISSION_FIELD
 
