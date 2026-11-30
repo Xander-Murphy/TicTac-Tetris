@@ -14,7 +14,6 @@ from ..gameLogic.game import Game
 from ..gameLogic.cell import Cell
 from ..gameLogic.board import Board
 from ..config import Config
-from ..missionData.mission_data import MISSION_BOARDS
 from .textures import Texture
 from .dataDisplay import DataDisplay
 
@@ -33,7 +32,6 @@ class GameUI:
         self.is_board_initialized = False
         self.score_data_size = (150,50) 
         self.is_data_displays_initialized = False
-        self.mission_selected = 0  # which mission layout R restarts with
         self.game = game
 
     # -- Drawing -----------------------------------------------------
@@ -224,8 +222,6 @@ class GameUI:
             "Press R to restart",
             "Press M to go back to main menu",
         ]
-        if is_mission:
-            lines.append(f"Left/Right: mission board {self.mission_selected + 1}/{len(MISSION_BOARDS)}")
 
         # Clear behind the text so a changed line doesn't draw over the old one
         pygame.draw.rect(self.UI_surface, BLACK, [Config.SCREEN_SIZE[0]//4 - 15, 255, 460, len(lines) * 35 + 10])
@@ -275,11 +271,10 @@ class GameUI:
         if event.key == pygame.K_q:
             return True
         elif event.key == pygame.K_r:
-            game.reset(20, 10, is_mission=game.is_mission, mission_board=self.mission_selected)
+            # Restart the same mode and board; a different mission is picked
+            # from the mission selection menu (M, then Mission).
+            game.reset(20, 10, is_mission=game.is_mission, mission_board=game.mission_board)
             self.pressing_down = False
-        elif event.key in (pygame.K_LEFT, pygame.K_RIGHT) and game.is_mission:
-            step = 1 if event.key == pygame.K_RIGHT else -1
-            self.mission_selected = (self.mission_selected + step) % len(MISSION_BOARDS)
         elif event.key == pygame.K_m:
             EventManager.changeScene(scene, "startScene")
             self.pressing_down = False

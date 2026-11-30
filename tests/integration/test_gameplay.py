@@ -10,9 +10,9 @@ import pygame
 import pytest
 
 from elements.eventManager import EventManager
-from elements.missionData.mission_data import MISSION_GOAL_ROW
+from elements.missionData.mission_data import MISSION_BOARDS, MISSION_GOAL_ROW
 from elements.sceneManager import SceneManager
-from grid_helpers import is_filled
+from grid_helpers import grid_values, is_filled
 
 REPO_ROOT = os.path.join(os.path.dirname(__file__), "..", "..")
 
@@ -76,17 +76,23 @@ def test_start_button_scene_restarts_into_endless_with_r(open_scene, send_keys):
     assert game.state == "start" and game.is_mission is False
 
 
-def test_mission_restart_uses_the_board_picked_on_game_over(open_scene, send_keys):
-    manager = open_scene("missionTestScene")
+@pytest.mark.parametrize("scene_name, mission_board", [
+    ("firstMission", 0),
+    ("hardMission", 1),
+])
+def test_mission_scenes_load_and_restart_on_their_own_board(open_scene, send_keys,
+                                                            scene_name, mission_board):
+    manager = open_scene(scene_name)
     game = current_game(manager)
-    game.state = "gameover"
+    assert grid_values(game.board) == MISSION_BOARDS[mission_board]
 
-    send_keys(pygame.K_RIGHT, pygame.K_r)
+    game.state = "gameover"
+    send_keys(pygame.K_r)
     manager.update()
 
     assert game.state == "start"
-    assert game.is_mission is True
-    assert game.mission_board == 1
+    assert game.mission_board == mission_board
+    assert grid_values(game.board) == MISSION_BOARDS[mission_board]
 
 
 def test_mission_game_ends_when_the_goal_row_is_cleared(open_scene, send_keys):
