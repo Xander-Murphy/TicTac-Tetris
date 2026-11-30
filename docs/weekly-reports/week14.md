@@ -18,6 +18,28 @@ The Milestones (goals) for the week
 - Mission menu: Mission 1 and Hard Mission
 - Challenge menu: "New Pieces" mode with 6 new shapes
 - Next piece preview next to the board
+---
+
+![bg contain](images/tetrisStartFinal.png)
+
+---
+
+![bg contain](images/tetrisCustomPiecesFinal.png)
+
+---
+
+
+# Mission Mode (Joseph)
+- Added a "Hard Mission"
+- reviewed the mission menu to ensure it aligned with original goals
+
+---
+
+![bg contain](images/tetrisMissionSelect.png)
+
+---
+
+![bg contain](images/tetrisMissionModeFinal.png)
 
 ---
 
@@ -30,10 +52,17 @@ The Milestones (goals) for the week
 ---
 
 # Sprint 2 Progress
-
 - Burndown rates
   - Features: 1/3
   - Requirements: 4/6
+
+---
+
+# Overall Project Progress
+
+- Burndown rates
+  - Features: 2/3
+  - Requirements: 9/11
 
 ---
 
