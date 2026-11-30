@@ -1,8 +1,8 @@
 import pygame
-from .scene import Scene
-from ..gameLogic.game import Game
-from ..UI.gameUI import GameUI
-from ..config import Config
+from ..scene import Scene
+from ...gameLogic.game import Game
+from ...UI.gameUI import GameUI
+from ...config import Config
 
 class EndlessTestScene(Scene):
     def __init__(self, screen: pygame.Surface, name: str = "default"):
@@ -13,7 +13,7 @@ class EndlessTestScene(Scene):
     def enter(self):
                 self.counter : int = 0
                 self.game = Game(20, 10)
-                self.ui = GameUI(self.SCREEN)
+                self.ui = GameUI(self.SCREEN, self.game)
                 self.FPS = Config.FPS
                 self.game.reset(20, 10, is_mission=False)
             

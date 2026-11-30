@@ -3,7 +3,7 @@ Unit tests for piece.py. No pygame dependency, no fixtures needed -
 each Piece is self-contained, unlike the old global-variable version.
 """
 
-from elements.gameLogic.piece import Piece, PIECE_SHAPES, PIECE_COLORS
+from elements.gameLogic.piece import Piece, PIECE_SHAPES
 
 
 def test_piece_starts_at_given_position_with_rotation_zero():
@@ -14,9 +14,9 @@ def test_piece_starts_at_given_position_with_rotation_zero():
 
 
 def test_piece_color_matches_its_type():
-    for piece_type, expected_color in PIECE_COLORS.items():
+    for piece_type in PIECE_SHAPES:
         piece = Piece(piece_type=piece_type, x=0, y=0)
-        assert piece.color == expected_color
+        assert piece.color == piece_type + 1
 
 
 def test_same_piece_type_always_gets_the_same_color():
@@ -27,13 +27,13 @@ def test_same_piece_type_always_gets_the_same_color():
 
 
 def test_every_piece_type_has_its_own_color():
-    assert set(PIECE_COLORS) == set(PIECE_SHAPES)
-    assert len(set(PIECE_COLORS.values())) == len(PIECE_COLORS)
+    colors = {Piece(piece_type=piece_type, x=0, y=0).color for piece_type in PIECE_SHAPES}
+    assert len(colors) == len(PIECE_SHAPES)
 
 
 def test_piece_colors_are_real_tile_colors_not_the_empty_tile():
-    for color in PIECE_COLORS.values():
-        assert 1 <= color <= 7  # 0 is the empty-cell texture in textures.py
+    for piece_type in PIECE_SHAPES:
+        assert Piece(piece_type=piece_type, x=0, y=0).color > 0
 
 
 def test_piece_image_returns_current_rotations_shape():

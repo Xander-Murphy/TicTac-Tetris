@@ -22,19 +22,22 @@ PIECE_SHAPES = {
 # Index into the tile palette (see UI/textures.py) for each piece type -
 # ported directly from the old make_figure() if/elif chain. Each shape
 # always has the same color.
-PIECE_COLORS = {
-    0: 7,  # cyan
-    1: 4,  # red
-    2: 3,  # green
-    3: 5,  # blue
-    4: 6,  # orange
-    5: 2,  # purple
-    6: 1,  # yellow
-}
+# PIECE_COLORS = {
+#     0: 7,  # cyan
+#     1: 4,  # red
+#     2: 3,  # green
+#     3: 5,  # blue
+#     4: 6,  # orange
+#     5: 2,  # purple
+#     6: 1,  # yellow
+# }
 
 
 class Piece:
-    def __init__(self, piece_type, x, y):
+    PIECE_SHAPES = PIECE_SHAPES
+    # PIECE_COLORS = PIECE_COLORS
+
+    def __init__(self, piece_type : int, x, y):
         self.type = piece_type
         self.x = x
         self.y = y
@@ -42,16 +45,18 @@ class Piece:
 
     @property
     def color(self):
-        return PIECE_COLORS[self.type]
+        # Textures changes so 0 is the not filled color
+        # Textures are organized to match the orginal colors
+        return self.type + 1
 
     def image(self):
         """The flattened 4x4 shape for this piece's current rotation."""
-        return PIECE_SHAPES[self.type][self.rotation]
+        return self.PIECE_SHAPES[self.type][self.rotation]
 
     def move(self, dx, dy):
         self.x += dx
         self.y += dy
 
     def rotate(self):
-        rotation_states = PIECE_SHAPES[self.type]
+        rotation_states = self.PIECE_SHAPES[self.type]
         self.rotation = (self.rotation + 1) % len(rotation_states)

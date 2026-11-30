@@ -1,11 +1,21 @@
 import pygame
 from elements.scenes.scene import Scene
 from .eventManager import EventManager
-from elements.scenes.testScene import TestScene
+
 from elements.scenes.errorScene import ErrorScene
 from elements.scenes.startScene import StartScene
-from elements.scenes.missionTestScene import MissionTestScene
-from elements.scenes.endlessTestScene import EndlessTestScene
+
+from elements.scenes.testScenes.missionTestScene import MissionTestScene
+from elements.scenes.testScenes.endlessTestScene import EndlessTestScene
+from elements.scenes.testScenes.testScene import TestScene
+
+from elements.scenes.missionScenes.firstMissionScene import FirstMission
+from elements.scenes.missionScenes.hardMissionScene import HardMission
+
+from elements.scenes.challengeScenes.newPiecesChallengeScene import NewPiecesChallenge
+
+from elements.scenes.menus.challengeSelectionScene import ChallengeSelection
+from elements.scenes.menus.missionSelectionScene import MissionSelection
 
 class SceneManager:
     def __init__(self, initScene : str, screen: pygame.Surface):
@@ -17,7 +27,12 @@ class SceneManager:
             ErrorScene(self.SCREEN, "errorScene"),
             StartScene(self.SCREEN, "startScene"),
             MissionTestScene(self.SCREEN, "missionTestScene"),
-            EndlessTestScene(self.SCREEN, "endlessTestScene")
+            EndlessTestScene(self.SCREEN, "endlessTestScene"),
+            ChallengeSelection(self.SCREEN, "challengeSelection"),
+            MissionSelection(self.SCREEN, "missionSelection"),
+            FirstMission(self.SCREEN, "firstMission"),
+            HardMission(self.SCREEN, "hardMission"),
+            NewPiecesChallenge(self.SCREEN, "newPiecesChallenge")
         ]
         # Dict with SceneName : SceneObject
         self.SCENES = self.get_all_scenes()

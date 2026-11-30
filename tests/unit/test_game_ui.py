@@ -20,6 +20,10 @@ class RecordingGame:
         return lambda *args, **kwargs: self.calls.append((name, *args, *kwargs.values()))
 
 
+def make_ui(screen, game=None):
+    return GameUI(screen, game or RecordingGame("start"))
+
+
 # ---------------------------------------------------------------------
 # keys while playing
 # ---------------------------------------------------------------------
@@ -33,7 +37,7 @@ class RecordingGame:
 def test_playing_keys_call_the_matching_game_method(screen, send_keys, key, expected):
     game = RecordingGame("start")
     send_keys(key)
-    GameUI(screen).handle_input(game)
+    make_ui(screen, game).handle_input(game)
     assert game.calls == [expected]
 
 
@@ -41,12 +45,13 @@ def test_playing_keys_call_the_matching_game_method(screen, send_keys, key, expe
 def test_game_over_keys_do_nothing_while_playing(screen, send_keys, quit_calls, scene_changes, key):
     game = RecordingGame("start")
     send_keys(key)
-    GameUI(screen).handle_input(game)
+    make_ui(screen, game).handle_input(game)
     assert game.calls == [] and quit_calls == [] and scene_changes == []
 
 
 def test_down_key_is_tracked_until_released(screen, send_keys, monkeypatch):
-    ui, game = GameUI(screen), RecordingGame("start")
+    game = RecordingGame("start")
+    ui = make_ui(screen, game)
     send_keys(pygame.K_DOWN)
     ui.handle_input(game)
     assert ui.pressing_down is True
@@ -59,7 +64,8 @@ def test_down_key_is_tracked_until_released(screen, send_keys, monkeypatch):
 
 def test_closing_the_window_quits(screen, monkeypatch, quit_calls):
     monkeypatch.setattr(pygame.event, "get", lambda *a: [pygame.event.Event(pygame.QUIT)])
-    GameUI(screen).handle_input(RecordingGame("start"))
+    game = RecordingGame("start")
+    make_ui(screen, game).handle_input(game)
     assert quit_calls == ["quit"]
 
 
@@ -71,32 +77,36 @@ def test_closing_the_window_quits(screen, monkeypatch, quit_calls):
 def test_r_restarts_in_the_same_mode(screen, send_keys, is_mission):
     game = RecordingGame("gameover", is_mission=is_mission)
     send_keys(pygame.K_r)
-    GameUI(screen).handle_input(game)
+    make_ui(screen, game).handle_input(game)
     assert game.calls == [("reset", 20, 10, is_mission, 0)]
 
 
 def test_r_clears_a_held_down_key(screen, send_keys):
-    ui = GameUI(screen)
+    game = RecordingGame("gameover")
+    ui = make_ui(screen, game)
     ui.pressing_down = True
     send_keys(pygame.K_r)
-    ui.handle_input(RecordingGame("gameover"))
+    ui.handle_input(game)
     assert ui.pressing_down is False
 
 
 def test_m_goes_back_to_the_main_menu_from_the_current_scene(screen, send_keys, scene_changes):
     send_keys(pygame.K_m)
-    GameUI(screen).handle_input(RecordingGame("gameover"), "missionTestScene")
+    game = RecordingGame("gameover")
+    make_ui(screen, game).handle_input(game, "missionTestScene")
     assert scene_changes == [("missionTestScene", "startScene")]
 
 
 def test_q_on_the_game_over_screen_quits(screen, send_keys, quit_calls):
     send_keys(pygame.K_q)
-    GameUI(screen).handle_input(RecordingGame("gameover"))
+    game = RecordingGame("gameover")
+    make_ui(screen, game).handle_input(game)
     assert quit_calls == ["quit"]
 
 
 def test_right_and_left_pick_the_mission_board_for_the_next_restart(screen, send_keys):
-    ui, game = GameUI(screen), RecordingGame("gameover", is_mission=True)
+    game = RecordingGame("gameover", is_mission=True)
+    ui = make_ui(screen, game)
     send_keys(pygame.K_RIGHT)
     ui.handle_input(game)
     assert ui.mission_selected == 1
@@ -111,16 +121,18 @@ def test_right_and_left_pick_the_mission_board_for_the_next_restart(screen, send
     (pygame.K_RIGHT, 1 % len(MISSION_BOARDS)),
 ])
 def test_mission_board_choice_wraps_around(screen, send_keys, key, expected):
-    ui = GameUI(screen)
+    game = RecordingGame("gameover", is_mission=True)
+    ui = make_ui(screen, game)
     send_keys(key)
-    ui.handle_input(RecordingGame("gameover", is_mission=True))
+    ui.handle_input(game)
     assert ui.mission_selected == expected
 
 
 def test_mission_board_choice_is_ignored_in_endless_mode(screen, send_keys):
-    ui = GameUI(screen)
+    game = RecordingGame("gameover", is_mission=False)
+    ui = make_ui(screen, game)
     send_keys(pygame.K_RIGHT)
-    ui.handle_input(RecordingGame("gameover", is_mission=False))
+    ui.handle_input(game)
     assert ui.mission_selected == 0
 
 
@@ -136,18 +148,20 @@ def screen_point(ui, row, col):
 
 
 def test_draw_board_paints_filled_cells_in_their_tile_color(screen):
-    ui, board = GameUI(screen), Board(20, 10, [[0] * 10] * 19 + [[3] + [0] * 9])
+    ui = make_ui(screen)
+    board = Board(20, 10, [[0] * 10] * 19 + [[3] + [0] * 9])
     ui.draw_board(board)
-    assert screen.get_at(screen_point(ui, 19, 0))[:3] == Texture.getTileTexture(3)
-    assert screen.get_at(screen_point(ui, 19, 1))[:3] == Texture.getTileTexture(0)
+    assert ui.UI_surface.get_at(screen_point(ui, 19, 0))[:3] == Texture.getTileTexture(3)
+    assert ui.UI_surface.get_at(screen_point(ui, 19, 1))[:3] == Texture.getTileTexture(0)
 
 
 def test_draw_piece_uses_the_pieces_fixed_color(screen):
-    ui, board = GameUI(screen), Board(20, 10)
+    ui = make_ui(screen)
+    board = Board(20, 10)
     piece = Piece(piece_type=6, x=3, y=0)  # O-piece covers (0,4), (0,5), (1,4), (1,5)
     ui.draw_board(board)
     ui.draw_piece(piece, board)
-    assert screen.get_at(screen_point(ui, 0, 4))[:3] == Texture.getTileTexture(piece.color)
+    assert ui.UI_surface.get_at(screen_point(ui, 0, 4))[:3] == Texture.getTileTexture(piece.color)
 
 
 def goal_row_outline_pixel(ui, row):
@@ -156,29 +170,67 @@ def goal_row_outline_pixel(ui, row):
 
 
 def test_goal_row_is_outlined_in_red(screen):
-    ui = GameUI(screen)
+    ui = make_ui(screen)
     ui.draw_board(Board(20, 10), goal_row=17)
-    assert screen.get_at(goal_row_outline_pixel(ui, 17))[:3] == RED
+    assert ui.UI_surface.get_at(goal_row_outline_pixel(ui, 17))[:3] == RED
 
 
 def test_no_red_outline_without_a_goal_row(screen):
-    ui = GameUI(screen)
+    ui = make_ui(screen)
     ui.draw_board(Board(20, 10))
-    assert screen.get_at(goal_row_outline_pixel(ui, 17))[:3] != RED
+    assert ui.UI_surface.get_at(goal_row_outline_pixel(ui, 17))[:3] != RED
 
 
 def test_update_ui_draws_board_piece_and_hud(screen):
-    ui = GameUI(screen)
+    game = RecordingGame("start")
+    game.next_piece = Piece(0, 3, 0)
+    ui = make_ui(screen, game)
     ui.update_UI(Board(20, 10), Piece(0, 3, 0), score=3, high_score=9, goal_row=17)
     assert ui.is_board_initialized and ui.is_data_displays_initialized
 
 
 def test_draw_hud_before_the_board_raises(screen):
     with pytest.raises(RuntimeError):
-        GameUI(screen).draw_hud(0, 0)
+        make_ui(screen).draw_hud(0, 0)
 
 
 def test_game_over_screen_draws_without_errors_in_both_modes(screen):
-    ui = GameUI(screen)
+    ui = make_ui(screen)
     ui.draw_game_over_screen()
     ui.draw_game_over_screen(is_mission=True)
+
+
+def test_game_over_screen_blits_its_surface_to_the_screen(screen):
+    screen.fill((10, 20, 30))
+    ui = GameUI(screen, RecordingGame("gameover"))
+
+    ui.draw_game_over_screen()
+
+    assert screen.get_at((200, 256))[:3] == (0, 0, 0)
+
+
+def test_draw_hud_renders_the_next_piece_in_its_display_grid(screen):
+    game = RecordingGame("start")
+    game.next_piece = Piece(0, 3, 0)
+    ui = GameUI(screen, game)
+    ui.initialize_board(Board(20, 10))
+
+    ui.draw_hud(score=0, high_score=0)
+
+    display = ui.next_piece_data_display
+    grid_offset = (
+        (display.size[0] - display.size[0] // 2) // 2,
+        (display.size[1] - display.size[1] // 2) // 2,
+    )
+    cell_size = (display.size[0] // 2) // 4
+    first_occupied_cell = (
+        display.position[0] + grid_offset[0] + cell_size + cell_size // 2,
+        display.position[1] + grid_offset[1] + cell_size // 2,
+    )
+
+    expected_color = Texture.getTileTexture(game.next_piece.color)
+    assert any(
+        ui.next_piece_data_display.surface.get_at((x, y))[:3] == expected_color
+        for x in range(ui.next_piece_data_display.size[0])
+        for y in range(ui.next_piece_data_display.size[1])
+    )
