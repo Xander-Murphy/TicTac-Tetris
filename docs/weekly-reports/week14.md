@@ -53,7 +53,7 @@ The Milestones (goals) for the week
 
 # Sprint 2 Progress
 - Burndown rates
-  - Features: 1/3
+  - Features: 2/3
   - Requirements: 4/6
 
 ---
