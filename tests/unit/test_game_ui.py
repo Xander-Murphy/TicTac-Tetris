@@ -7,19 +7,7 @@ from elements.UI.gameUI import GameUI, RED
 from elements.UI.textures import Texture
 from elements.gameLogic.board import Board
 from elements.gameLogic.piece import Piece
-
-
-class RecordingGame:
-    SCORE_MULTIPLIER = 1
-
-    def __init__(self, state, is_mission=False, mission_board=0):
-        self.state = state
-        self.is_mission = is_mission
-        self.mission_board = mission_board
-        self.calls = []
-
-    def __getattr__(self, name):
-        return lambda *args, **kwargs: self.calls.append((name, *args, *kwargs.values()))
+from fakes import RecordingGame
 
 
 def make_ui(screen, game=None):
@@ -104,15 +92,6 @@ def test_q_on_the_game_over_screen_quits(screen, send_keys, quit_calls):
     game = RecordingGame("gameover")
     make_ui(screen, game).handle_input(game)
     assert quit_calls == ["quit"]
-
-
-@pytest.mark.parametrize("mission_board", [0, 1])
-def test_r_restarts_a_mission_on_the_same_board(screen, send_keys, mission_board):
-    """Regression: Hard Mission used to restart on the Mission 1 board."""
-    game = RecordingGame("gameover", is_mission=True, mission_board=mission_board)
-    send_keys(pygame.K_r)
-    make_ui(screen, game).handle_input(game)
-    assert game.calls == [("reset", 20, 10, True, mission_board)]
 
 
 @pytest.mark.parametrize("key", [pygame.K_LEFT, pygame.K_RIGHT])

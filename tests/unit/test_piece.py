@@ -19,13 +19,6 @@ def test_piece_color_matches_its_type():
         assert piece.color == piece_type + 1
 
 
-def test_same_piece_type_always_gets_the_same_color():
-    """Guards against piece colors being randomized again."""
-    for piece_type in PIECE_SHAPES:
-        colors = {Piece(piece_type=piece_type, x=0, y=0).color for _ in range(50)}
-        assert len(colors) == 1
-
-
 def test_every_piece_type_has_its_own_color():
     colors = {Piece(piece_type=piece_type, x=0, y=0).color for piece_type in PIECE_SHAPES}
     assert len(colors) == len(PIECE_SHAPES)

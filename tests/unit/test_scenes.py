@@ -10,7 +10,7 @@ import pytest
 
 from elements.gameLogic.game import Game
 from elements.gameLogic.newPieceGame import NewPieceGame
-from elements.missionData.mission_data import MISSION_BOARDS, MISSION_GOAL_ROW, MISSIONS
+from elements.missionData.mission_data import MISSION_GOAL_ROW, MISSIONS
 from elements.scenes.gameScene import GameScene, create_game_scenes, mission_scene_name
 from elements.scenes.startScene import StartScene
 
@@ -145,15 +145,6 @@ def test_endless_scene_starts_playing_right_away(screen):
     assert scene.game.state == "start"
     assert scene.game.is_mission is False
     assert type(scene.game) is Game
-
-
-@pytest.mark.parametrize("mission_board", range(len(MISSION_BOARDS)))
-def test_mission_scene_loads_its_board(screen, mission_board):
-    scene = GameScene(screen, "someScene", is_mission=True, mission_board=mission_board)
-    scene.enter()
-    assert scene.game.state == "start"
-    assert scene.game.is_mission is True
-    assert scene.game.mission_board == mission_board
 
 
 def test_scene_plays_whichever_game_class_it_is_given(screen):

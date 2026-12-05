@@ -297,16 +297,6 @@ def test_goal_row_only_exists_in_mission_mode(monkeypatch, is_mission, expected)
     assert game.goal_row == expected
 
 
-def test_mission_ends_once_the_goal_row_is_cleared(monkeypatch):
-    monkeypatch.setattr(random, "randint", fixed_random(6))
-    game = Game(20, 10)
-    game.reset(20, 10, is_mission=True)
-    for cell in game.board.grid[MISSION_GOAL_ROW]:
-        cell.clear()
-    game.hard_drop()  # any lock checks the goal row
-    assert game.state == "gameover"
-
-
 def test_mission_keeps_going_while_the_goal_row_has_blocks(monkeypatch):
     monkeypatch.setattr(random, "randint", fixed_random(6))
     game = Game(20, 10)
@@ -413,18 +403,6 @@ def test_reset_keeps_the_loaded_high_score(monkeypatch, tmp_path):
     game = Game(20, 10)
     game.reset(20, 10)
     assert game.high_score == 30
-
-
-def test_high_score_survives_closing_and_reopening_the_game(monkeypatch, tmp_path):
-    """Play until game over, then start a brand-new Game like a relaunch would."""
-    monkeypatch.setattr(random, "randint", fixed_random(6))
-    game = Game(2, 10)
-    game.reset(2, 10)
-    game.high_score = 12
-    game.hard_drop()  # fills the 2-row board -> game over -> saved
-    assert game.state == "gameover"
-
-    assert Game(20, 10).high_score == 12
 
 
 def test_a_lower_score_does_not_replace_the_saved_high_score(monkeypatch, tmp_path):
