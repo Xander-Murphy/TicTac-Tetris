@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TicTac Tetris</title>
+<meta name="description" content="TicTac Tetris: a refactored Tetris game with missions, challenges and a full test suite. ASE 420 team project.">
+<style>
+  :root {
+    --bg: #0d0f1a;
+    --panel: #161a2b;
+    --panel-2: #1d2238;
+    --line: #2b3150;
+    --text: #e9ecf5;
+    --muted: #9aa3c0;
+    --cyan: #34d6e8;
+    --yellow: #f5d33f;
+    --purple: #9b5cf6;
+    --green: #7ddc4a;
+    --red: #e8473f;
+    --blue: #3f6ff0;
+    --orange: #f2a33a;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  a { color: var(--cyan); }
+  a:hover { color: var(--yellow); }
+  code {
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+    font-size: 0.9em;
+    background: var(--panel-2);
+    padding: 0.1em 0.35em;
+    border-radius: 4px;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+  /* navigation */
+  nav {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(13, 15, 26, 0.92);
+    backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--line);
+  }
+  nav .wrap { display: flex; align-items: center; gap: 22px; height: 58px; overflow-x: auto; }
+  nav .brand { font-weight: 800; letter-spacing: 0.04em; color: var(--text); text-decoration: none; white-space: nowrap; }
+  nav a { color: var(--muted); text-decoration: none; font-size: 15px; white-space: nowrap; }
+  nav a:hover { color: var(--text); }
+
+  /* hero */
+  header.hero { padding: 72px 0 56px; }
+  .hero .wrap { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 48px; align-items: center; }
+  .blocks { display: grid; grid-template-columns: repeat(10, 14px); gap: 3px; margin-bottom: 22px; }
+  .blocks span { width: 14px; height: 14px; border-radius: 2px; }
+  h1 {
+    margin: 0 0 12px;
+    font-size: clamp(40px, 6vw, 64px);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+  h1 .accent { color: var(--yellow); }
+  .lead { font-size: 20px; color: var(--muted); margin: 0 0 28px; }
+  .buttons { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn {
+    display: inline-block; padding: 11px 20px; border-radius: 8px;
+    font-weight: 700; text-decoration: none; border: 2px solid var(--cyan);
+    color: var(--bg); background: var(--cyan);
+  }
+  .btn.ghost { background: transparent; color: var(--cyan); }
+  .btn:hover { background: var(--yellow); border-color: var(--yellow); color: var(--bg); }
+  .hero img {
+    width: 100%; border-radius: var(--radius);
+    border: 1px solid var(--line); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+  }
+
+  /* sections */
+  section { padding: 56px 0; border-top: 1px solid var(--line); }
+  h2 { font-size: 30px; margin: 0 0 8px; letter-spacing: -0.01em; }
+  h2::before {
+    content: ""; display: inline-block; width: 14px; height: 14px;
+    margin-right: 12px; border-radius: 2px; background: var(--c, var(--cyan));
+    vertical-align: 2px;
+  }
+  .sub { color: var(--muted); margin: 0 0 28px; }
+  h3 { margin: 0 0 6px; font-size: 19px; }
+
+  .grid { display: grid; gap: 16px; }
+  .grid.two { grid-template-columns: repeat(2, 1fr); }
+  .grid.three { grid-template-columns: repeat(3, 1fr); }
+  .grid.four { grid-template-columns: repeat(4, 1fr); }
+  .card {
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 20px;
+    border-top: 4px solid var(--c, var(--line));
+  }
+  .card p { margin: 0; color: var(--muted); font-size: 15.5px; }
+  .tag {
+    display: inline-block; font-size: 12.5px; font-weight: 700;
+    padding: 2px 9px; border-radius: 99px; margin-bottom: 10px;
+    background: rgba(125, 220, 74, 0.15); color: var(--green);
+  }
+  .tag.wip { background: rgba(242, 163, 58, 0.15); color: var(--orange); }
+
+  /* gallery */
+  .gallery { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  figure { margin: 0; }
+  figure img {
+    width: 100%; display: block; border-radius: 8px;
+    border: 1px solid var(--line); background: #000;
+  }
+  figcaption { font-size: 14px; color: var(--muted); margin-top: 6px; }
+
+  /* tables */
+  table { width: 100%; border-collapse: collapse; font-size: 15.5px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 13.5px; text-transform: uppercase; letter-spacing: 0.05em; }
+  kbd {
+    font-family: ui-monospace, Consolas, monospace; font-size: 13px;
+    background: var(--panel-2); border: 1px solid var(--line);
+    border-bottom-width: 3px; border-radius: 5px; padding: 1px 7px;
+  }
+
+  pre {
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 16px 18px; overflow-x: auto;
+    font: 14.5px/1.55 ui-monospace, "Cascadia Code", Consolas, monospace;
+    margin: 0 0 16px;
+  }
+  pre .c { color: var(--muted); }
+
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+  .stat { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; }
+  .stat b { display: block; font-size: 34px; line-height: 1.1; color: var(--c); }
+  .stat span { color: var(--muted); font-size: 14.5px; }
+
+  .doclinks a { margin-right: 10px; white-space: nowrap; }
+
+  footer { border-top: 1px solid var(--line); padding: 32px 0 48px; color: var(--muted); font-size: 15px; }
+  footer a { margin-right: 18px; }
+
+  @media (max-width: 860px) {
+    .hero .wrap, .grid.two, .grid.three { grid-template-columns: 1fr; }
+    .grid.four, .gallery, .stats { grid-template-columns: repeat(2, 1fr); }
+    header.hero { padding-top: 40px; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#">TicTac Tetris</a>
+    <a href="#features">Features</a>
+    <a href="#screens">Screenshots</a>
+    <a href="#play">How to play</a>
+    <a href="#install">Install</a>
+    <a href="#design">Design</a>
+    <a href="#tests">Testing</a>
+    <a href="#docs">Documents</a>
+    <a href="#team">Team</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <div class="blocks" aria-hidden="true" id="blocks"></div>
+      <h1>TicTac <span class="accent">Tetris</span></h1>
+      <p class="lead">A bare-bones Tetris game, refactored into clean object-oriented Python and extended with missions, challenges and a full test suite.</p>
+      <div class="buttons">
+        <a class="btn" href="https://github.com/Xander-Murphy/TicTac-Tetris">View on GitHub</a>
+        <a class="btn ghost" href="#install">Install &amp; play</a>
+        <a class="btn ghost" href="UserManual.pdf">User Manual (PDF)</a>
+      </div>
+    </div>
+    <img src="images/start.png" alt="The TicTac Tetris start screen with Start, Challenge, Mission and Quit buttons">
+  </div>
+</header>
+
+<section id="features">
+  <div class="wrap">
+    <h2 style="--c: var(--yellow)">Features</h2>
+    <p class="sub">Four planned features, 11 requirements. 3 features and 10 requirements are complete.</p>
+    <div class="grid four">
+      <div class="card" style="--c: var(--red)">
+        <span class="tag">Complete</span>
+        <h3>Mission Mode</h3>
+        <p>Four missions that start with blocks on the board. Clear the red goal row to win; press R to replay.</p>
+      </div>
+      <div class="card" style="--c: var(--purple)">
+        <span class="tag">Complete</span>
+        <h3>Challenges</h3>
+        <p>The New Pieces challenge adds six new shapes and scores every line at x2.</p>
+      </div>
+      <div class="card" style="--c: var(--green)">
+        <span class="tag">Complete</span>
+        <h3>Quality of Life</h3>
+        <p>Quick drop, a next-piece preview, and a high score saved between sessions.</p>
+      </div>
+      <div class="card" style="--c: var(--blue)">
+        <span class="tag wip">In progress</span>
+        <h3>UI Overhaul</h3>
+        <p>New menus and a clearer game screen. Final button and logo art is still to come.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="screens">
+  <div class="wrap">
+    <h2 style="--c: var(--cyan)">Screenshots</h2>
+    <p class="sub">Taken from the current build.</p>
+    <div class="gallery">
+      <figure><img src="images/mission-select.png" alt="Mission selection menu" loading="lazy"><figcaption>Mission selection</figcaption></figure>
+      <figure><img src="images/mission-pillars.png" alt="The Pillars mission" loading="lazy"><figcaption>Mission: Pillars</figcaption></figure>
+      <figure><img src="images/challenge.png" alt="New Pieces challenge showing a x2 multiplier" loading="lazy"><figcaption>New Pieces challenge, x2 score</figcaption></figure>
+      <figure><img src="images/game-over.png" alt="Game over screen with restart options" loading="lazy"><figcaption>Game over: restart, menu or quit</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="play">
+  <div class="wrap">
+    <h2 style="--c: var(--orange)">How to play</h2>
+    <p class="sub">Click a button on the start screen, then use the keyboard.</p>
+    <div class="grid two">
+      <table>
+        <tr><th>Key</th><th>While playing</th></tr>
+        <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>Move the piece</td></tr>
+        <tr><td><kbd>↑</kbd></td><td>Rotate</td></tr>
+        <tr><td><kbd>↓</kbd> (hold)</td><td>Drop faster</td></tr>
+        <tr><td><kbd>Space</kbd></td><td>Quick drop to the bottom</td></tr>
+      </table>
+      <table>
+        <tr><th>Key</th><th>On the game-over screen</th></tr>
+        <tr><td><kbd>R</kbd></td><td>Restart the same mode</td></tr>
+        <tr><td><kbd>M</kbd></td><td>Back to the main menu</td></tr>
+        <tr><td><kbd>Q</kbd></td><td>Quit</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="install">
+  <div class="wrap">
+    <h2 style="--c: var(--green)">Install &amp; run</h2>
+    <p class="sub">Needs Python 3.13+ and <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a>. The game runs on your computer, not in the browser.</p>
+<pre><span class="c"># get the code and install dependencies</span>
+git clone https://github.com/Xander-Murphy/TicTac-Tetris.git
+cd TicTac-Tetris
+uv sync
+
+<span class="c"># play</span>
+uv run src/main.py
+
+<span class="c"># run the tests</span>
+uv run pytest</pre>
+    <p class="sub">More detail, including troubleshooting, in the <a href="UserManual.pdf">User Manual</a>.</p>
+  </div>
+</section>
+
+<section id="design">
+  <div class="wrap">
+    <h2 style="--c: var(--purple)">Architecture &amp; design</h2>
+    <p class="sub">Each layer only talks to the one below it. The game logic has no pygame dependency, so it is fully unit tested.</p>
+<pre>main.py          game loop, 25 frames per second
+SceneManager  ◄─ EventManager (observer: scene changes, quit)
+Scenes           StartScene · MissionSelection · ChallengeSelection · GameScene
+UI               GameUI · MenuElementManager · Buttons            ── pygame
+Game logic       Game · NewPieceGame · Board · Cell · Piece       ── no pygame</pre>
+    <div class="grid three">
+      <div class="card" style="--c: var(--cyan)">
+        <h3>One scene, every mode</h3>
+        <p>Endless, all four missions and the challenge run in a single <code>GameScene</code>. Adding a mode is one line.</p>
+      </div>
+      <div class="card" style="--c: var(--yellow)">
+        <h3>Content as data</h3>
+        <p>A new mission is one entry in <code>MISSIONS</code>; it gets its own scene and menu button automatically.</p>
+      </div>
+      <div class="card" style="--c: var(--red)">
+        <h3>SOLID &amp; OOP</h3>
+        <p>Single responsibility, open/closed, inheritance, polymorphism and composition, plus the observer pattern.</p>
+      </div>
+    </div>
+    <p class="sub" style="margin-top: 20px">Full write-up: <a href="Architecture.pdf">Architecture &amp; Design Document</a>.</p>
+  </div>
+</section>
+
+<section id="tests">
+  <div class="wrap">
+    <h2 style="--c: var(--blue)">Testing</h2>
+    <p class="sub">220 tests across four types, all passing. Run them with <code>uv run pytest</code>.</p>
+    <div class="stats">
+      <div class="stat" style="--c: var(--cyan)"><b>181</b><span>Unit — each class on its own</span></div>
+      <div class="stat" style="--c: var(--yellow)"><b>13</b><span>Integration — scenes, UI and logic together</span></div>
+      <div class="stat" style="--c: var(--green)"><b>9</b><span>Acceptance — player stories</span></div>
+      <div class="stat" style="--c: var(--red)"><b>17</b><span>Regression — one per bug we fixed</span></div>
+    </div>
+    <p class="sub">
+      <a href="https://github.com/Xander-Murphy/TicTac-Tetris/tree/main/tests">Browse the tests</a> ·
+      <a href="https://github.com/Xander-Murphy/TicTac-Tetris/tree/main/src">Browse the source code</a>
+    </p>
+  </div>
+</section>
+
+<section id="docs">
+  <div class="wrap">
+    <h2 style="--c: var(--yellow)">Documents &amp; presentations</h2>
+    <p class="sub">Every document is written in Marp Markdown and exported to PDF.</p>
+    <table>
+      <tr><th>Document</th><th>Files</th></tr>
+      <tr><td>User Manual</td><td class="doclinks"><a href="UserManual.pdf">PDF</a><a href="https://github.com/Xander-Murphy/TicTac-Tetris/blob/main/docs/UserManual.md">Markdown</a></td></tr>
+      <tr><td>Architecture &amp; Design Document</td><td class="doclinks"><a href="Architecture.pdf">PDF</a><a href="https://github.com/Xander-Murphy/TicTac-Tetris/blob/main/docs/Architecture.md">Markdown</a></td></tr>
+      <tr><td>Project Plan Presentation (PPP)</td><td class="doclinks"><a href="presentations/PPP.pdf">PDF</a><a href="https://github.com/Xander-Murphy/TicTac-Tetris/blob/main/docs/presentations/PPP.md">Markdown</a></td></tr>
+      <tr><td>Sprint 1 Presentation (S1P)</td><td class="doclinks"><a href="presentations/S1P.pdf">PDF</a><a href="https://github.com/Xander-Murphy/TicTac-Tetris/blob/main/docs/presentations/S1P.md">Markdown</a></td></tr>
+      <tr><td>Final Presentation (FP)</td><td class="doclinks"><a href="presentations/FP.pdf">PDF</a><a href="https://github.com/Xander-Murphy/TicTac-Tetris/blob/main/docs/presentations/FP.md">Markdown</a></td></tr>
+      <tr><td>Sprint 1 Retrospective (S1R)</td><td class="doclinks"><a href="retrospectives/S1R.pdf">PDF</a><a href="https://github.com/Xander-Murphy/TicTac-Tetris/blob/main/docs/retrospectives/S1R.md">Markdown</a></td></tr>
+      <tr><td>Sprint 2 Retrospective (S2R)</td><td class="doclinks"><a href="retrospectives/S2R.pdf">PDF</a><a href="https://github.com/Xander-Murphy/TicTac-Tetris/blob/main/docs/retrospectives/S2R.md">Markdown</a></td></tr>
+      <tr><td>Weekly reports</td><td class="doclinks"><a href="https://github.com/Xander-Murphy/TicTac-Tetris/tree/main/docs/weekly-reports">Folder</a></td></tr>
+    </table>
+  </div>
+</section>
+
+<section id="team">
+  <div class="wrap">
+    <h2 style="--c: var(--green)">Team</h2>
+    <p class="sub">ASE 420 team project.</p>
+    <div class="grid three">
+      <div class="card" style="--c: var(--cyan)">
+        <h3>Xander Murphy</h3>
+        <p>Architecture, design and refactoring; test suite; merges; documents.</p>
+      </div>
+      <div class="card" style="--c: var(--purple)">
+        <h3>Tanner Andrews</h3>
+        <p>UI overhaul, menus and the New Pieces challenge.</p>
+      </div>
+      <div class="card" style="--c: var(--orange)">
+        <h3>Joseph Gallucci</h3>
+        <p>Mission Mode and Quality of Life features.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <a href="https://github.com/Xander-Murphy/TicTac-Tetris">GitHub repository</a>
+    <a href="https://nku.instructure.com/courses/91834/pages/tictac-tetris-team-project">Canvas team page</a>
+    <a href="https://youtu.be/5o_v7tIgjuc">Sprint 1 demo video</a>
+  </div>
+</footer>
+
+<script>
+  // Decorative falling-block strip in the hero, using the game's piece colors
+  (function () {
+    var colors = ["--cyan", "--yellow", "--purple", "--green", "--red", "--blue", "--orange"];
+    var pattern = [
+      0,0,1,1,0,0,0,0,0,0,
+      0,0,1,1,0,0,2,0,0,0,
+      3,0,0,0,0,2,2,2,0,4,
+      3,3,5,5,0,6,6,7,4,4,
+      1,3,5,5,6,6,7,7,7,4
+    ];
+    var host = document.getElementById("blocks");
+    if (!host) return;
+    pattern.forEach(function (v) {
+      var cell = document.createElement("span");
+      cell.style.background = v ? "var(" + colors[v - 1] + ")" : "var(--panel)";
+      host.appendChild(cell);
+    });
+  })();
+</script>
+</body>
+</html>
