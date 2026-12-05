@@ -23,7 +23,7 @@ TicTac Tetris is our ASE 420 team project: a bare-bones Tetris game refactored i
 | **Mission Mode:** four missions; clear the red goal row to win | Complete |
 | **Challenges:** the New Pieces challenge with six new shapes and a x2 score multiplier | Complete |
 | **Quality of Life:** quick drop, next-piece preview, high score saved between sessions | Complete |
-| **UI Overhaul:** start, mission and challenge menus; clearer game screen | Final art in progress |
+| **UI Overhaul:** start, mission and challenge menus; clearer game screen | Complete |
 
 ## Setup
 
@@ -94,12 +94,6 @@ Every document is written in [Marp](https://marp.app/) Markdown and exported to 
 | Sprint 2 Retrospective (S2R) | [S2R.md](docs/retrospectives/S2R.md) | [PDF](docs/retrospectives/S2R.pdf) |
 | Team Rules | [TeamRules.md](docs/TeamRules.md) | |
 | Weekly reports | [docs/weekly-reports](docs/weekly-reports) | |
-
-To rebuild a PDF after editing its Markdown (needs [Node.js](https://nodejs.org/)):
-
-```bash
-npx @marp-team/marp-cli --pdf --allow-local-files docs/UserManual.md
-```
 
 ## Website
 
