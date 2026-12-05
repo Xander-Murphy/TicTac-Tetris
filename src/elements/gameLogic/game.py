@@ -31,6 +31,10 @@ class Game:
     # (see NewPieceGame) override it with a bigger number.
     SCORE_MULTIPLIER = 1
 
+    # Where the high score is kept between sessions, relative to the
+    # folder the game is run from.
+    HIGH_SCORE_FILE = "score.txt"
+
     def __init__(self, height, width):
         """
         Matches the original's actual startup behavior: the global
@@ -42,7 +46,7 @@ class Game:
         self.height = height
         self.width = width
         self.score = 0
-        self.high_score = 0
+        self.high_score = self._load_high_score()
         self.state = "gameover"
         self.is_mission = False
         self.mission_board = 0
@@ -142,10 +146,16 @@ class Game:
             self.state = "gameover"
 
     def _save_high_score(self):
-        file = open("score.txt", "w")
-        file.write(str(self.high_score))
-        file.close()
+        with open(self.HIGH_SCORE_FILE, "w") as file:
+            file.write(str(self.high_score))
 
     def _load_high_score(self):
-        file = open("score.txt", "r")
-        file.close()
+        """
+        The high score saved by an earlier session, or 0 if there isn't
+        one yet (first launch) or the file can't be read as a number.
+        """
+        try:
+            with open(self.HIGH_SCORE_FILE) as file:
+                return max(int(file.read().strip()), 0)
+        except (OSError, ValueError):
+            return 0

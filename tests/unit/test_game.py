@@ -380,3 +380,58 @@ def test_there_are_four_missions():
     assert [mission.name for mission in MISSIONS] == [
         "Mission 1", "Hard Mission", "The Valley", "Pillars",
     ]
+
+
+# ---------------------------------------------------------------------
+# loading the high score at startup
+# ---------------------------------------------------------------------
+
+def test_new_game_loads_the_saved_high_score(tmp_path):
+    (tmp_path / "score.txt").write_text("42")
+    assert Game(20, 10).high_score == 42
+
+
+def test_high_score_is_zero_on_first_launch(tmp_path):
+    assert not (tmp_path / "score.txt").exists()
+    assert Game(20, 10).high_score == 0
+
+
+@pytest.mark.parametrize("contents", ["", "not a number", "-5", "3.5"])
+def test_unreadable_score_file_counts_as_zero(tmp_path, contents):
+    (tmp_path / "score.txt").write_text(contents)
+    assert Game(20, 10).high_score == 0
+
+
+def test_score_file_with_a_trailing_newline_still_loads(tmp_path):
+    (tmp_path / "score.txt").write_text("17\n")
+    assert Game(20, 10).high_score == 17
+
+
+def test_reset_keeps_the_loaded_high_score(monkeypatch, tmp_path):
+    monkeypatch.setattr(random, "randint", fixed_random(0))
+    (tmp_path / "score.txt").write_text("30")
+    game = Game(20, 10)
+    game.reset(20, 10)
+    assert game.high_score == 30
+
+
+def test_high_score_survives_closing_and_reopening_the_game(monkeypatch, tmp_path):
+    """Play until game over, then start a brand-new Game like a relaunch would."""
+    monkeypatch.setattr(random, "randint", fixed_random(6))
+    game = Game(2, 10)
+    game.reset(2, 10)
+    game.high_score = 12
+    game.hard_drop()  # fills the 2-row board -> game over -> saved
+    assert game.state == "gameover"
+
+    assert Game(20, 10).high_score == 12
+
+
+def test_a_lower_score_does_not_replace_the_saved_high_score(monkeypatch, tmp_path):
+    monkeypatch.setattr(random, "randint", fixed_random(6))
+    (tmp_path / "score.txt").write_text("50")
+    game = Game(2, 10)
+    game.reset(2, 10)
+    game.hard_drop()  # game over with a score of 0
+    assert game.state == "gameover"
+    assert (tmp_path / "score.txt").read_text() == "50"
