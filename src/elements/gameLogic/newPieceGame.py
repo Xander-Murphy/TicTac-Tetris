@@ -1,42 +1,15 @@
-import pygame
-from ..scene import Scene
-from ...gameLogic.game import Game
-from ...gameLogic.piece import Piece
-from ...UI.gameUI import GameUI
-from ...config import Config
+"""
+The "New Pieces" challenge: the same game with 6 extra piece shapes.
 
-class NewPiecesChallenge(Scene):
-    def __init__(self, screen: pygame.Surface, name: str = "default"):
-        self.SCREEN = screen
-        self.NAME = name
-        self.EVENTS : list = []
+NewPieces and NewPieceGame only override data (the shape table and the
+score multiplier), so all of Piece's and Game's behavior is inherited
+unchanged - the Open/Closed principle in action. Kept in gameLogic (not
+in a scene file) because it's game logic with no pygame dependency.
+"""
 
-    def enter(self):
-                self.counter : int = 0
-                self.game = NewPieceGame(20, 10)
-                self.ui = GameUI(self.SCREEN, self.game)
-                self.FPS = Config.FPS
-                self.game.reset(20, 10, is_mission=False)
-            
-    def update(self):
-        self.counter += 1
+from elements.gameLogic.game import Game
+from elements.gameLogic.piece import Piece
 
-        if self.counter > 100000:
-            self.counter = 0
-
-        if self.game.state == "start" and (self.counter % (self.FPS // 2) == 0 or self.ui.pressing_down):
-            self.game.soft_drop()
-
-        self.ui.handle_input(self.game, self.NAME)
-
-        if self.game.state == "start":
-            self.ui.update_UI(self.game.board, self.game.current_piece, self.game.score, self.game.high_score, self.game.goal_row)
-
-        if self.game.state == "gameover":
-            self.ui.draw_game_over_screen(self.game.is_mission)
-
-    def exit(self):
-        pass
 
 class NewPieces(Piece):
     PIECE_SHAPES = {
@@ -103,3 +76,6 @@ class NewPieces(Piece):
 class NewPieceGame(Game):
     PIECE_CLASS = NewPieces
     PIECE_SHAPES = NewPieces.PIECE_SHAPES
+
+    # Challenges are harder, so every line cleared is worth double
+    SCORE_MULTIPLIER = 2

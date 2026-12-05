@@ -23,14 +23,14 @@ GRAY = (128, 128, 128)
 RED = (255, 0, 0)
 
 class GameUI:
-    def __init__(self, screen, game : Game, background=None, cell_size = 30, score_data_size=(150,50)):
+    def __init__(self, screen, game : Game, background=None, cell_size = 30, score_data_size=(180,75)):
         self.screen : pygame.Surface = screen
         self.font = pygame.font.SysFont("Calibri", 25, True, False)
         self.pressing_down = False  # tracked here since it's input state, not game state
         self.UI_surface = pygame.Surface(Config.SCREEN_SIZE, pygame.SRCALPHA)
         self.cell_size = cell_size
         self.is_board_initialized = False
-        self.score_data_size = (150,50) 
+        self.score_data_size = score_data_size
         self.is_data_displays_initialized = False
         self.game = game
 
@@ -181,6 +181,10 @@ class GameUI:
         self.score_data_display.add_surface(text, (0, 0))
         text_hi = self.font.render(f"High Score: {high_score}", True, BLACK)
         self.score_data_display.add_surface(text_hi, (0, 24))
+        multiplier = self.game.SCORE_MULTIPLIER
+        if multiplier > 1:
+            text_multiplier = self.font.render(f"Multiplier: x{multiplier}", True, RED)
+            self.score_data_display.add_surface(text_multiplier, (0, 48))
         self.score_data_display.display(self.UI_surface)
         
         # Next piece display

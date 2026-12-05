@@ -10,6 +10,8 @@ from elements.gameLogic.piece import Piece
 
 
 class RecordingGame:
+    SCORE_MULTIPLIER = 1
+
     def __init__(self, state, is_mission=False, mission_board=0):
         self.state = state
         self.is_mission = is_mission
@@ -93,8 +95,8 @@ def test_r_clears_a_held_down_key(screen, send_keys):
 def test_m_goes_back_to_the_main_menu_from_the_current_scene(screen, send_keys, scene_changes):
     send_keys(pygame.K_m)
     game = RecordingGame("gameover")
-    make_ui(screen, game).handle_input(game, "missionTestScene")
-    assert scene_changes == [("missionTestScene", "startScene")]
+    make_ui(screen, game).handle_input(game, "mission1")
+    assert scene_changes == [("mission1", "startScene")]
 
 
 def test_q_on_the_game_over_screen_quits(screen, send_keys, quit_calls):
@@ -219,3 +221,30 @@ def test_draw_hud_renders_the_next_piece_in_its_display_grid(screen):
         for x in range(ui.next_piece_data_display.size[0])
         for y in range(ui.next_piece_data_display.size[1])
     )
+
+
+# ---------------------------------------------------------------------
+# score multiplier on the HUD
+# ---------------------------------------------------------------------
+
+def hud_has_red_text(screen, multiplier):
+    game = RecordingGame("start")
+    game.next_piece = Piece(0, 3, 0)
+    game.SCORE_MULTIPLIER = multiplier
+    ui = make_ui(screen, game)
+    ui.update_UI(Board(20, 10), Piece(0, 3, 0), score=0, high_score=0)
+    box = ui.score_data_display
+    area = screen.subsurface(pygame.Rect(box.position, box.size))
+    return any(
+        area.get_at((x, y))[:3] == RED
+        for x in range(area.get_width())
+        for y in range(area.get_height())
+    )
+
+
+def test_hud_shows_the_multiplier_in_challenge_mode(screen):
+    assert hud_has_red_text(screen, multiplier=2)
+
+
+def test_hud_hides_the_multiplier_in_normal_modes(screen):
+    assert not hud_has_red_text(screen, multiplier=1)

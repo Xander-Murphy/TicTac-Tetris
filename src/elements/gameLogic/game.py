@@ -27,6 +27,10 @@ class Game:
     PIECE_CLASS = Piece
     PIECE_SHAPES = PIECE_SHAPES
 
+    # Points for clearing lines are multiplied by this. Harder modes
+    # (see NewPieceGame) override it with a bigger number.
+    SCORE_MULTIPLIER = 1
+
     def __init__(self, height, width):
         """
         Matches the original's actual startup behavior: the global
@@ -123,7 +127,7 @@ class Game:
             "_lock_and_advance() called before the game has started"
         self.board.lock_piece(self.current_piece)
         lines_cleared = self.board.clear_full_lines()
-        self.score += lines_cleared ** 2
+        self.score += lines_cleared ** 2 * self.SCORE_MULTIPLIER
 
         if self.high_score < self.score:
             self.high_score = self.score

@@ -17,7 +17,7 @@ ImageElements = {
           "scale" : 8,
           "can click" : True,
           "hovering" : highlight,
-          "clicked" : lambda scene: EventManager.changeScene(scene, "endlessTestScene"),
+          "clicked" : lambda scene: EventManager.changeScene(scene, "endlessScene"),
      },
      "Challenge Button" : {
           "image" : 'src/assets/ChallengeButtonPlaceholder.png',

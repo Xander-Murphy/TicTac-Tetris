@@ -14,7 +14,7 @@ import pytest
 from elements.gameLogic.game import Game
 from elements.gameLogic.piece import PIECE_SHAPES
 from elements.missionData.mission_data import (
-    HARD_MISSION_FIELD, MISSION_BOARDS, MISSION_FIELD, MISSION_GOAL_ROW,
+    HARD_MISSION_FIELD, MISSION_BOARDS, MISSION_FIELD, MISSION_GOAL_ROW, MISSIONS,
 )
 from grid_helpers import board_from_rows, grid_values, is_filled
 
@@ -344,3 +344,39 @@ def test_no_score_file_is_written_while_still_playing(monkeypatch, tmp_path):
     game.reset(20, 10, is_mission=False)
     game.hard_drop()
     assert not (tmp_path / "score.txt").exists()
+
+
+# ---------------------------------------------------------------------
+# every mission layout is playable
+# ---------------------------------------------------------------------
+
+@pytest.mark.parametrize("mission", MISSIONS, ids=lambda mission: mission.name)
+def test_mission_has_no_full_rows_to_start(mission):
+    """A full row would clear itself as soon as the first piece lands."""
+    assert all(0 in row for row in mission.layout)
+
+
+@pytest.mark.parametrize("mission", MISSIONS, ids=lambda mission: mission.name)
+def test_mission_leaves_room_to_spawn_pieces(mission):
+    assert all(value == 0 for row in mission.layout[:4] for value in row)
+
+
+@pytest.mark.parametrize("mission", MISSIONS, ids=lambda mission: mission.name)
+def test_mission_uses_real_tile_colors(mission):
+    """0 is empty; 1-7 are the normal piece colors."""
+    assert all(0 <= value <= 7 for row in mission.layout for value in row)
+
+
+def test_missions_have_unique_names_and_layouts():
+    assert len({mission.name for mission in MISSIONS}) == len(MISSIONS)
+    assert len({id(mission.layout) for mission in MISSIONS}) == len(MISSIONS)
+
+
+def test_mission_boards_match_missions_in_order():
+    assert MISSION_BOARDS == tuple(mission.layout for mission in MISSIONS)
+
+
+def test_there_are_four_missions():
+    assert [mission.name for mission in MISSIONS] == [
+        "Mission 1", "Hard Mission", "The Valley", "Pillars",
+    ]

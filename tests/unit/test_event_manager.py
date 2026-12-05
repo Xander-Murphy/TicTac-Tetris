@@ -14,10 +14,10 @@ def test_quit_game_with_no_listeners_does_nothing():
 def test_change_scene_passes_both_scenes_to_every_listener(scene_changes):
     others = []
     EventManager.onSceneChange.append(lambda current, nxt: others.append(nxt))
-    EventManager.changeScene("startScene", "missionTestScene")
-    assert scene_changes == [("startScene", "missionTestScene")]
-    assert others == ["missionTestScene"]
+    EventManager.changeScene("startScene", "mission1")
+    assert scene_changes == [("startScene", "mission1")]
+    assert others == ["mission1"]
 
 
 def test_change_scene_with_no_listeners_does_nothing():
-    EventManager.changeScene("startScene", "testScene")  # must not raise
+    EventManager.changeScene("startScene", "endlessScene")  # must not raise
