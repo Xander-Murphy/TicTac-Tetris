@@ -5,6 +5,7 @@ TicTac Tetris is our ASE 420 team project: a bare-bones Tetris game refactored i
 - **Website:** https://xander-murphy.github.io/TicTac-Tetris/
 - **Canvas team page:** [TicTac Tetris - Team Project](https://nku.instructure.com/courses/91834/pages/tictac-tetris-team-project)
 - **Sprint 1 demo video:** [YouTube](https://youtu.be/5o_v7tIgjuc)
+- **Final Product demo video:** [YouTube](https://youtu.be/xw8esudFS2Y)
 
 ![TicTac Tetris start screen](docs/images/start.png)
 
