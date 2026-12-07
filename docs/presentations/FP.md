@@ -95,6 +95,25 @@ Game logic has no pygame dependency, so it is fully unit tested.
 
 ---
 
+# What Went Well (Team Level)
+
+- **Mission Mode and Challenges are complete** — four missions with a selection menu, and the New Pieces challenge with a x2 score multiplier
+- **Quality of Life is complete** — the high score now saves and loads between sessions
+- **Cleaner architecture** — six duplicate game scene files became one `GameScene`; missions and menus are defined as data
+- **Much stronger testing** — 73 tests at the end of Sprint 1, 220 now, across all four test types
+- **Faster reviews at the end** — PR #6 was reviewed and merged within a day
+
+---
+
+# What Went Wrong (Team Level)
+
+- **Branches drifted from main for weeks** — merging the UI and Mission Mode work (PR #5) caused many conflicts, a crash on the Start button, and 29 broken tests
+- **Bugs reached main** — the Start button crash, Hard Mission restarting on the wrong board, and a high score that was saved but never loaded
+- **Burndown went stale** — weekly reports showed 0/3 features for several weeks
+- **Wall kicks were dropped** from Quality of Life
+
+---
+
 # Refactoring Highlights
 
 | Before | After |
@@ -152,12 +171,50 @@ Game logic has no pygame dependency, so it is fully unit tested.
 
 ---
 
-# Lessons Learned
+# Team Lessons Learned
 
 - **Merge early and often** — long-lived branches caused our worst week of conflicts and broken tests
 - **Tests pay for themselves** — they caught every bug we put back on purpose
 - **Data beats duplication** — missions, menus and modes became one line each
 - **Review before merging** — most bugs we fixed could have been caught in review
+
+---
+
+# What We Learned (Xander)
+
+| Problem | Solution | Result |
+|---|---|---|
+| Branches merged late caused a crash, broken mission mode and 29 failing tests | Merged main into the branch, fixed the conflicts, updated every outdated test, and added a regression test for each bug | 220 passing tests; each fixed bug fails a test if it comes back |
+| Six game scene files were near-identical copies | Combined them into one `GameScene`, configured with a game class and mission board | Adding a game mode is one line; 215 fewer lines of source |
+
+---
+
+# What We Learned (Tanner)
+
+| Problem | Solution | Result |
+|---|---|---|
+| Every menu needed its own hand-written button code | Built `MenuElementManager`, which creates a menu's buttons from a list of settings | The mission and challenge menus were added as data, not new code |
+| A challenge needed new piece shapes without rewriting the game | Subclassed `Game` and `Piece` and overrode only the shape data | The New Pieces challenge reuses all existing game logic |
+
+---
+
+# What We Learned (Joseph)
+
+| Problem | Solution | Result |
+|---|---|---|
+| Missions had no way to be won | Added a goal row: a mission ends once that row is cleared | Missions are completable and replayable |
+| A single mission didn't offer much variety | Added a harder second board and made the board selectable | More mission content, chosen from the mission menu |
+
+---
+
+# Analysis & Improvement Plan
+
+| Issue | Action |
+|---|---|
+| Long-lived branches caused painful merges | Merge main into feature branches at least once a week; keep pull requests small |
+| Bugs slipped past review | Run `uv run pytest` before opening a pull request; add a regression test with every bug fix |
+| Burndown wasn't updated | Recount features and requirements against the plan every week |
+| Unfinished UI art | Replace the placeholder buttons and logo before the final submission |
 
 ---
 

@@ -102,10 +102,10 @@ Sprint 2: Weeks 9–15
 |---|---|
 | Lines of code | 3,642 — 1,508 source, 2,134 tests |
 | Tests | 220 — 181 unit, 13 integration, 9 acceptance, 17 regression |
-| Features planned / completed | 3 / 2 (Mission Mode, Challenges) |
-| Requirements planned / completed | 6 / 5 |
-| Feature burndown | 67% |
-| Requirement burndown | 83% |
+| Features planned / completed | 3 / 3 |
+| Requirements planned / completed | 6 / 6 |
+| Feature burndown | 100% |
+| Requirement burndown | 100% |
 
 ---
 
@@ -116,5 +116,5 @@ Sprint 2: Weeks 9–15
 | Mission Mode | 3 / 3 | Complete |
 | Challenges | 3 / 3 | Complete |
 | Quality of Life | 2 / 2 (wall kicks dropped) | Complete |
-| UI Overhaul | 2 / 3 (style design remaining) | In progress |
-| **Total** | **10 / 11 (91%)** | **3 / 4 features (75%)** |
+| UI Overhaul | 3 / 3 | Complete |
+| **Total** | **11 / 11 (100%)** | **4 / 4 features (100%)** |
