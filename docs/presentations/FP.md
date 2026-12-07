@@ -222,6 +222,7 @@ Game logic has no pygame dependency, so it is fully unit tested.
 
 - **Website:** [xander-murphy.github.io/TicTac-Tetris](https://xander-murphy.github.io/TicTac-Tetris/)
 - **Repository:** [github.com/Xander-Murphy/TicTac-Tetris](https://github.com/Xander-Murphy/TicTac-Tetris)
+- **Video:** [video](https://youtu.be/xw8esudFS2Y?si=tWluBemwi3tjcWwM)
 - **User Manual** and **Architecture & Design Document:** in the repository's `docs` folder
 
 ---
