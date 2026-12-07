@@ -29,7 +29,7 @@ We started with a bare-bones Tetris game: one procedural script, global variable
 | Mission Mode | Joseph | 3 / 3 | Complete |
 | Challenges | Tanner | 3 / 3 | Complete |
 | Quality of Life | Joseph | 2 / 2 | Complete |
-| UI Overhaul | Tanner | 2 / 3 | Complete |
+| UI Overhaul | Tanner | 3 / 3 | Complete |
 
 **4 / 4 features · 11 / 11 requirements**
 
@@ -156,7 +156,7 @@ Game logic has no pygame dependency, so it is fully unit tested.
 | Lines of code | 1,376 | 3,642 (1,508 source + 2,134 tests) |
 | Tests | 73 | 220 |
 | Features (planned / done) | 1 / 1 | 3 / 2 |
-| Requirements (planned / done) | 5 / 5 | 6 / 5 |
+| Requirements (planned / done) | 5 / 5 | 6 / 6 |
 | Burndown (features / requirements) | 100% / 100% | 100% / 100% |
 
 ---
