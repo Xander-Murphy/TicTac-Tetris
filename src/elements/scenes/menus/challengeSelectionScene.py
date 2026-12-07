@@ -20,9 +20,9 @@ def create_image_elements():
                "clicked": lambda scene: EventManager.changeScene(scene, "startScene"),
           },
           "Play New Pieces Button": {
-               "surface": font.render("New Pieces", True, "white"),
+               "image": "src/assets/NewPieceChallenge.png",
                "position": (20, 40),
-               "scale": 1,
+               "scale": 10,
                "can click": True,
                "hovering": highlight,
                "clicked": lambda scene: EventManager.changeScene(scene, "newPiecesChallenge"),
